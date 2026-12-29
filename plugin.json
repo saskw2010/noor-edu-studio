@@ -1,0 +1,15 @@
+{
+  "name": "noor-edu-studio",
+  "displayName": "Noor Edu Studio",
+  "version": "1.0.0",
+  "description": "Companion plugin for Papermorph to build Arabic RTL K-12 interactive curricula at v2.0 mobile and dual-voice quality, and export IXL-style Noor Arena skill trees, question banks, and parametric generators.",
+  "author": {
+    "name": "Sky365 / Noor Team"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Build a new Arabic K-12 interactive book from a PDF using Papermorph + Noor v2 mobile and dual-voice standards",
+    "Upgrade an existing Papermorph book with the v2 study cheat sheet, portrait mobile lab dock, and Salma/Hamed voices",
+    "Generate and validate a Noor Arena IXL-style skill tree, L1-L4 question bank, and parametric generators for a book"
+  ]
+}

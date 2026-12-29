@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <!-- Stylized open book representing Papermorph lessons + warm gold star spark representing Noor & mastery -->
+  <!-- Safe 10%+ empty margin: all geometry stays within 14..114 -->
+  <path d="M64 46 C50 38, 32 39, 18 46 L18 98 C32 91, 50 90, 64 98 Z" fill="#0f2b3c" stroke="#38bdf8" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M64 46 C78 38, 96 39, 110 46 L110 98 C96 91, 78 90, 64 98 Z" fill="#0f2b3c" stroke="#38bdf8" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="64" y1="46" x2="64" y2="100" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M29 59 C38 56, 47 56, 55 59" stroke="#7dd3fc" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M29 70 C38 67, 47 67, 55 70" stroke="#7dd3fc" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M29 81 C38 78, 47 78, 55 81" stroke="#7dd3fc" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M73 59 C81 56, 90 56, 99 59" stroke="#7dd3fc" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M73 70 C81 67, 90 67, 99 70" stroke="#7dd3fc" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M73 81 C81 78, 90 78, 99 81" stroke="#7dd3fc" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M64 14 L68.8 26.2 L81 31 L68.8 35.8 L64 48 L59.2 35.8 L47 31 L59.2 26.2 Z" fill="#f2a65a" stroke="#0f2b3c" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="64" cy="31" r="3.2" fill="#fff7ed"/>
+</svg>
