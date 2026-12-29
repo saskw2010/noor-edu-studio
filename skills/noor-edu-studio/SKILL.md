@@ -14,6 +14,7 @@ description: Companion workflow for Papermorph to build or upgrade Arabic RTL K-
 | هيكلة الدروس العربية (`~9` دقائق، `lab`، `why_apply`، 6 أسئلة `final1`)، واجهات `BOOK_STUDY` و`labAsk`، وقواعد RTL/Bidi | [references/arabic-v2-standard.md](references/arabic-v2-standard.md) |
 | قواعد التجاوب على الموبايل (`390×844` و`844×390`)، المختبر السفلي `.lab-card-mobile`، وإصلاح `file://` للصوتين | [references/mobile-rtl-checklist.md](references/mobile-rtl-checklist.md) |
 | عقد موديول `Noor Arena` المنفصل، Schema `Arena.*`، صيغ `noor-pack/`، وأحداث `noor-bridge.js` | [references/noor-arena-contract.md](references/noor-arena-contract.md) |
+| الوحدات المرافقة `v1.3.0`: مركز التقييمات (`assessments/` أ/ب/ج + خطة المذاكرة)، استيكرات ليلة الامتحان (`stickers/`)، الخرائط الذهنية التفاعلية (`mindmaps/`)، ومكافحة تحيّز الاختيار الأول | [references/companion-modules.md](references/companion-modules.md) |
 
 ## القوالب الجاهزة (`templates/`)
 
@@ -23,6 +24,7 @@ description: Companion workflow for Papermorph to build or upgrade Arabic RTL K-
 - [templates/voice-picker.js](templates/voice-picker.js) — منتقي الصوتين الافتراضيين (`ar`: سلمى / `ar-m`: حامد) مع تعطيل `AudioContext` على `file://` لمنع كتم CORS، ومفتاح تخزين تلقائي `${slug}:voice`.
 - [templates/book-v2-responsive.css](templates/book-v2-responsive.css) — طبقة التنسيق العربي RTL والتجاوب الكامل للموبايل و`@media print` (تُضاف لـ `lib/book.css`).
 - [templates/noor-bridge.js](templates/noor-bridge.js) — جسر الربط الاختياري مع **Noor Arena**: يعمل بصمت عند فتح الكتاب منفرداً، ويدعم `?beat=<beatId>` للرابط العلاجي، وAnti-AFK، وزر **`🏆 ابدأ تحدي الدرس في نور`**.
+- [templates/mindmap-kit.js](templates/mindmap-kit.js) و[templates/mindmap-kit.css](templates/mindmap-kit.css) — محرّك الخرائط الذهنية التفاعلي (`window.NOOR_MINDMAP`) بدون أي مكتبات خارجية: خريطة المنهج + خريطة لكل وحدة + وضع التسميع + بحث + عرض شجرة + طباعة A4 أفقي + تنزيل SVG/PNG (يدعم `RTL` و`LTR`).
 
 ## السكريبتات (`scripts/`)
 
@@ -32,6 +34,7 @@ description: Companion workflow for Papermorph to build or upgrade Arabic RTL K-
 | [scripts/verify_book_v2.py](scripts/verify_book_v2.py) | فحص Playwright شامل: Desktop `1600×960` + Mobile Portrait `390×844` + Landscape `844×390` + اختبار `file://` CORS |
 | [scripts/validate_noor_pack.py](scripts/validate_noor_pack.py) | Auto-Linter لفحص `skills-tree.json` وبنوك `*.bank.json` و`generators.json` وتغطية `L3/L4` |
 | [scripts/publish_gh_pages.ps1](scripts/publish_gh_pages.ps1) | نشر مجلد `site/` إلى فرع `gh-pages` عبر `git subtree split` (دون الحاجة لصلاحية `workflow`) |
+| [scripts/build_mindmaps.py](scripts/build_mindmaps.py) | توليد صفحة الخرائط الذهنية التفاعلية (`site/<slug>/mindmaps/`) للمنهج ولكل وحدة تلقائياً من ملخصات الدروس والاستيكرات |
 
 ---
 
@@ -49,11 +52,17 @@ description: Companion workflow for Papermorph to build or upgrade Arabic RTL K-
    ```powershell
    & "$env:USERPROFILE\.gemini\config\plugins\noor-edu-studio\skills\noor-edu-studio\scripts\synth_dual_voices.ps1" -BookRoot "e:\antigravity_workspace\papermorph-books" -Slug "<slug>"
    ```
+6. ولّد الخرائط الذهنية التفاعلية للمنهج والوحدات:
+   ```powershell
+   $env:PYTHONIOENCODING = 'utf-8'
+   python "$env:USERPROFILE\.gemini\config\plugins\noor-edu-studio\skills\noor-edu-studio\scripts\build_mindmaps.py" --site-dir "e:\antigravity_workspace\papermorph-books\site\<slug>"
+   ```
 
 ### Workflow B — ترقية كتاب Papermorph قائم إلى v2.0
 1. استبدل/أضف `study-kit.js`، `voice-picker.js`، وقواعد `book-v2-responsive.css` مع الإبقاء على متغيرات ألوان الكتاب.
 2. أضف `BOOK_STUDY.register(...)` ومقطع `lab` التفاعلي وتأكد من عزل وحدات القياس/الأرقام بـ `\u2066...\u2069`.
-3. شغّل Workflow D للتحقق من الديسكتوب والموبايل والصوتين.
+3. شغّل `scripts/build_mindmaps.py` لإضافة `mindmaps/` واربط زر `🧠 خرائط ذهنية` في الغلاف والمكتبة.
+4. شغّل Workflow D للتحقق من الديسكتوب والموبايل والصوتين والخرائط الذهنية.
 
 ### Workflow C — تصدير وفحص حزمة `noor-pack/` لمنصة Noor Arena
 1. أنشئ المجلد الخاص `books/<slug>/noor-pack/` (خارج `site/`).

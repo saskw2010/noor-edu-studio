@@ -85,6 +85,8 @@ def validate_pack_data(skills_tree, banks, generators=None):
         if not isinstance(items, list):
             errors.append(f"{fname}: expected list of questions or object with 'questions' array")
             continue
+        bank_mcq_answers = defaultdict(int)
+        bank_mcq_total = 0
         for idx, q in enumerate(items):
             total_q += 1
             loc = f"{fname}[{idx}]"
@@ -145,9 +147,21 @@ def validate_pack_data(skills_tree, banks, generators=None):
                         errors.append(f"{loc}: mcq contains duplicate options")
                     if not isinstance(ai, int) or isinstance(ai, bool) or not (0 <= ai < len(opts)):
                         errors.append(f"{loc}: mcq 'answerIndex' must be int in [0, {len(opts) - 1}], got {ai!r}")
+                    else:
+                        bank_mcq_answers[ai] += 1
+                        bank_mcq_total += 1
             elif qtype in ("tf", "fill", "order", "match", "classify"):
                 if "answer" not in q or q.get("answer") in (None, "", []):
                     errors.append(f"{loc}: type '{qtype}' requires non-empty 'answer'")
+
+        if bank_mcq_total >= 5 and len(bank_mcq_answers) == 1:
+            only_idx = next(iter(bank_mcq_answers.keys()))
+            errors.append(f"bias: {fname} has all {bank_mcq_total} MCQs at answerIndex={only_idx}")
+        elif bank_mcq_total >= 8:
+            top_idx, top_cnt = max(bank_mcq_answers.items(), key=lambda kv: kv[1])
+            pct = (top_cnt / bank_mcq_total) * 100.0
+            if pct > 65.0:
+                warnings.append(f"bias: {fname} has {pct:.0f}% of MCQs at answerIndex={top_idx} ({top_cnt}/{bank_mcq_total})")
 
     # 3) Optional generators.json
     gen_ids = set()

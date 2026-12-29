@@ -18,6 +18,10 @@ param(
 
   [string]$MaleVoice = 'ar-SA-HamedNeural',
 
+  [string]$PrimaryLang = 'ar',
+
+  [string]$SecondaryLang = 'ar-m',
+
   [string]$PapermorphSkill = "$env:USERPROFILE\.agents\skills\papermorph",
 
   [int]$MaxRetries = 4
@@ -50,8 +54,8 @@ if ($Chapters.Count -eq 0) {
 }
 
 $voices = @(
-  @{ Lang = 'ar';   Voice = $FemaleVoice; Label = 'Female (ar)' },
-  @{ Lang = 'ar-m'; Voice = $MaleVoice;   Label = 'Male (ar-m)' }
+  @{ Lang = $PrimaryLang;   Voice = $FemaleVoice; Label = "Primary ($PrimaryLang)" },
+  @{ Lang = $SecondaryLang; Voice = $MaleVoice;   Label = "Secondary ($SecondaryLang)" }
 )
 
 $succeeded = @()
@@ -60,7 +64,7 @@ $failed = @()
 Push-Location $BookRoot
 try {
   foreach ($ch in $Chapters) {
-    $narrJson = Join-Path $contentDir "$ch\narration.ar.json"
+    $narrJson = Join-Path $contentDir "$ch\narration.$PrimaryLang.json"
     if (-not (Test-Path $narrJson)) {
       Write-Warning "Skipping $ch (missing $narrJson)"
       continue
@@ -70,11 +74,22 @@ try {
       $lang = $v.Lang
       $voiceName = $v.Voice
       $outDir = Join-Path $BookRoot "site\$Slug\$ch\audio\$lang"
+      New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+      $targetJson = $narrJson
+      if ($lang -eq $SecondaryLang) {
+        $targetJson = Join-Path $contentDir "$ch\narration.$SecondaryLang.json"
+        $parsed = Get-Content $narrJson -Raw -Encoding UTF8 | ConvertFrom-Json
+        $parsed.voice = $voiceName
+        $jsonOut = $parsed | ConvertTo-Json -Depth 10
+        [System.IO.File]::WriteAllText($targetJson, $jsonOut, (New-Object System.Text.UTF8Encoding($false)))
+      }
+
       $ok = $false
 
       for ($attempt = 1; $attempt -le $MaxRetries; $attempt++) {
         Write-Host "[$(Get-Date -Format 'HH:mm:ss')] $ch | $lang ($voiceName) | attempt $attempt/$MaxRetries" -ForegroundColor Cyan
-        & uv run --with edge-tts python $ttsScript $narrJson $outDir --voice $voiceName --lang $lang
+        & uv run --with edge-tts python $ttsScript $targetJson $outDir
         if ($LASTEXITCODE -eq 0) {
           $ok = $true
           $succeeded += "$ch/$lang"

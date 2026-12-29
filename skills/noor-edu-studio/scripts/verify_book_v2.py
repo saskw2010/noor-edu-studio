@@ -272,6 +272,49 @@ def main():
             else:
                 print(f"WARN: skipped file:// test, missing {ch0_file}")
 
+        # ---- 5) Interactive Mind Maps check (when mindmaps/ exists) ----
+        has_mindmaps = bool(args.site_dir and (pathlib.Path(args.site_dir) / "mindmaps" / "index.html").exists())
+        if has_mindmaps:
+            mm_ctx = browser.new_context(viewport={"width": 1600, "height": 960})
+            mmp = mm_ctx.new_page()
+            pe, ce = [], []
+            mmp.on("pageerror", lambda e: pe.append(str(e)))
+            mmp.on("console", lambda m: ce.append(m.text) if m.type == "error" else None)
+            mmp.goto(f"{base}/mindmaps/", wait_until="networkidle")
+            mmp.wait_for_selector("#mmSvg .mm-node", timeout=5000)
+            assert mmp.locator("#mmSvg .mm-node").count() > 5, "mindmaps: too few SVG nodes rendered"
+            unit_tabs = mmp.locator('.mm-tab[data-tab^="unit-"]')
+            assert unit_tabs.count() >= 1, "mindmaps: missing unit tabs"
+            unit_tabs.first.click()
+            mmp.wait_for_timeout(150)
+            assert mmp.locator("#mmSvg .mm-node").count() > 5, "mindmaps: unit map failed to render"
+            mmp.locator("#mmRecallBtn").click()
+            mmp.wait_for_timeout(120)
+            assert mmp.locator("#mmRecallBadge").is_visible(), "mindmaps: recall badge did not appear"
+            mmp.locator('.mm-btn.is-view[data-view="tree"]').click()
+            mmp.wait_for_selector("#mmOutline .mm-out-unit", timeout=5000)
+            check_errs("MindMaps Desktop", pe, ce)
+            mm_ctx.close()
+
+            mm_mctx = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+            mmmp = mm_mctx.new_page()
+            pe, ce = [], []
+            mmmp.on("pageerror", lambda e: pe.append(str(e)))
+            mmmp.on("console", lambda m: ce.append(m.text) if m.type == "error" else None)
+            mmmp.goto(f"{base}/mindmaps/", wait_until="networkidle")
+            mmmp.wait_for_selector("#mmOutline .mm-out-unit", timeout=5000)
+            mmmp.wait_for_timeout(150)
+            ov = mmmp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            assert ov <= 2, f"mindmaps mobile tree horizontal overflow: {ov}px"
+            mmmp.locator('.mm-btn.is-view[data-view="map"]').click()
+            mmmp.wait_for_selector("#mmSvg .mm-node", timeout=5000)
+            mmmp.wait_for_timeout(150)
+            ov = mmmp.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            assert ov <= 2, f"mindmaps mobile map horizontal overflow: {ov}px"
+            check_errs("MindMaps Mobile", pe, ce)
+            mm_mctx.close()
+            print("OK Mind Maps (desktop + mobile)")
+
         browser.close()
 
     print("ALL_NOOR_V2_CHECKS_PASSED")
